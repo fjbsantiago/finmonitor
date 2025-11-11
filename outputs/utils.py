@@ -27,9 +27,20 @@ def value_months_ago(series: List[Tuple[date, float]], months_back: int, ref_dat
     return series[0]
 
 
-def change(series: List[Tuple[date, float]], months: int) -> float:
+def value_at_date(series: List[Tuple[date, float]], target_date: date) -> Tuple[date, float]:
+    """Find the value at or before the target date."""
+    for d, v in reversed(series):
+        if d <= target_date:
+            return d, v
+    return series[0]  # Return earliest value if target_date is before all data
+
+
+def change(series: List[Tuple[date, float]], months: int, ref_date: date | None = None) -> float:
     """Return absolute change over `months` (latest minus value months ago) in percentage points."""
-    d_latest, v_latest = latest_value(series)
+    if ref_date is None:
+        d_latest, v_latest = latest_value(series)
+    else:
+        d_latest, v_latest = value_at_date(series, ref_date)
     _, v_old = value_months_ago(series, months, d_latest)
     return v_latest - v_old
 
@@ -88,4 +99,14 @@ def build_cpi_yoy_series(cpi_series: List[Tuple[date, float]]) -> List[Tuple[dat
             out.append((d, yoy))
     out.sort(key=lambda x: x[0])
     return out
+
+
+def get_monthly_snapshots(series: List[Tuple[date, float]]) -> List[Tuple[date, float]]:
+    """Get one data point per month from a timeseries."""
+    monthly = {}
+    for d, v in series:
+        key = (d.year, d.month)
+        if key not in monthly or d > monthly[key][0]:
+            monthly[key] = (d, v)
+    return sorted(monthly.values(), key=lambda x: x[0])
 

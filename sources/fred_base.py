@@ -33,8 +33,16 @@ class FredSourcePlugin(SourcePlugin):
     def get_unit(self) -> str:
         return self._unit
     
-    def fetch_timeseries(self, observation_start: str = "1990-01-01") -> List[Tuple[date, float]]:
-        """Fetch timeseries data from FRED API."""
+    def fetch_timeseries(self, observation_start: str | None = None) -> List[Tuple[date, float]]:
+        """Fetch timeseries data from FRED API.
+        
+        Args:
+            observation_start: Start date in YYYY-MM-DD format. If None, defaults to 5 years ago.
+        """
+        if observation_start is None:
+            from datetime import date, timedelta
+            five_years_ago = date.today() - timedelta(days=5*365)
+            observation_start = five_years_ago.strftime("%Y-%m-%d")
         params = {
             "series_id": self._series_id,
             "api_key": self._api_key.strip(),

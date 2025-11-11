@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Risk Monitor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 30px;
+            overflow-x: auto;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #c33;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tbody tr {
+            transition: background-color 0.2s;
+        }
+
+        tbody tr:hover {
+            background-color: #f8f9ff;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .risk-score {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .risk-1 { background: #d4edda; color: #155724; }
+        .risk-2 { background: #d1ecf1; color: #0c5460; }
+        .risk-3 { background: #fff3cd; color: #856404; }
+        .risk-4 { background: #f8d7da; color: #721c24; }
+        .risk-5 { background: #f5c6cb; color: #721c24; }
+
+        .change-positive {
+            color: #28a745;
+            font-weight: 600;
+        }
+
+        .change-negative {
+            color: #dc3545;
+            font-weight: 600;
+        }
+
+        .refresh-btn {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+
+        .refresh-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .refresh-btn:active {
+            transform: scale(0.98);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .date-slider-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .date-slider-label {
+            font-weight: 600;
+            color: #333;
+            font-size: 0.9rem;
+        }
+
+        .date-display {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #667eea;
+            min-width: 120px;
+            text-align: center;
+        }
+
+        .date-slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .date-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            transition: background 0.2s;
+        }
+
+        .date-slider::-webkit-slider-thumb:hover {
+            background: #5568d3;
+        }
+
+        .date-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            transition: background 0.2s;
+        }
+
+        .date-slider::-moz-range-thumb:hover {
+            background: #5568d3;
+        }
+
+        .date-slider::-moz-range-track {
+            height: 8px;
+            border-radius: 5px;
+            background: #ddd;
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 30px;
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+
+        .last-updated {
+            text-align: right;
+            color: #666;
+            font-size: 0.85rem;
+            margin-top: 15px;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .card {
+                padding: 15px;
+            }
+
+            table {
+                font-size: 0.85rem;
+            }
+
+            th, td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Financial Risk Monitor</h1>
+            <p>Credit, Sovereign & Liquidity Risk Snapshot</p>
+        </div>
+
+        <div class="card">
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <p>Loading financial data...</p>
+            </div>
+
+            <div id="error" class="error" style="display: none;"></div>
+
+            <div id="table-container" style="display: none;">
+                <table id="data-table">
+                    <thead>
+                        <tr>
+                            <th>Indicator</th>
+                            <th>Current</th>
+                            <th>Risk</th>
+                            <th>Score=1 at</th>
+                            <th>Score=5 at</th>
+                            <th>12m Δ</th>
+                            <th>6m Δ</th>
+                            <th>3m Δ</th>
+                            <th>As of</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body">
+                    </tbody>
+                </table>
+                <div class="last-updated" id="last-updated"></div>
+                <div class="controls">
+                    <div class="date-slider-container">
+                        <div class="date-slider-label">Historical View (5 Years)</div>
+                        <input type="range" id="date-slider" class="date-slider" min="0" max="60" value="0">
+                        <div class="date-display" id="date-display">Current Month</div>
+                    </div>
+                    <button class="refresh-btn" onclick="loadMonthlySnapshots()">🔄 Refresh Data</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Data sourced from FRED (Federal Reserve Economic Data)</p>
+        </div>
+    </div>
+
+    <script>
+        let monthlySnapshots = null;
+        let currentMonthIndex = 0;
+
+        function getRiskClass(riskScore) {
+            if (!riskScore || riskScore === '') return '';
+            const score = parseFloat(riskScore);
+            if (score <= 1.5) return 'risk-1';
+            if (score <= 2.5) return 'risk-2';
+            if (score <= 3.5) return 'risk-3';
+            if (score <= 4.5) return 'risk-4';
+            return 'risk-5';
+        }
+
+        function formatChange(changeStr) {
+            if (!changeStr) return '';
+            const isPositive = changeStr.startsWith('+');
+            const className = isPositive ? 'change-positive' : 'change-negative';
+            return `<span class="${className}">${changeStr}</span>`;
+        }
+
+        function formatRiskScore(riskScore) {
+            if (!riskScore || riskScore === '') return '';
+            const score = parseFloat(riskScore);
+            const className = getRiskClass(riskScore);
+            return `<span class="risk-score ${className}">${score.toFixed(1)}</span>`;
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return 'Current Month';
+            const d = new Date(dateStr);
+            return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
+        }
+
+        function updateTable(rows) {
+            const tableBody = document.getElementById('table-body');
+            tableBody.innerHTML = '';
+            rows.forEach(row => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${row.Indicator}</strong></td>
+                    <td>${row.Current}</td>
+                    <td>${formatRiskScore(row.Risk)}</td>
+                    <td>${row['Score=1 at'] || ''}</td>
+                    <td>${row['Score=5 at'] || ''}</td>
+                    <td>${formatChange(row['12m Δ'])}</td>
+                    <td>${formatChange(row['6m Δ'])}</td>
+                    <td>${formatChange(row['3m Δ'])}</td>
+                    <td>${row['As of']}</td>
+                `;
+                tableBody.appendChild(tr);
+            });
+        }
+
+        function updateDisplay(monthIndex) {
+            if (!monthlySnapshots || !monthlySnapshots.snapshots[monthIndex]) {
+                return;
+            }
+
+            const snapshot = monthlySnapshots.snapshots[monthIndex];
+            const dateDisplay = document.getElementById('date-display');
+            
+            if (monthIndex === 0) {
+                dateDisplay.textContent = 'Current Month';
+            } else {
+                dateDisplay.textContent = formatDate(snapshot.date);
+            }
+
+            updateTable(snapshot.rows);
+            currentMonthIndex = monthIndex;
+        }
+
+        async function loadMonthlySnapshots() {
+            const loading = document.getElementById('loading');
+            const error = document.getElementById('error');
+            const tableContainer = document.getElementById('table-container');
+            const lastUpdated = document.getElementById('last-updated');
+
+            loading.style.display = 'block';
+            error.style.display = 'none';
+            tableContainer.style.display = 'none';
+
+            try {
+                const response = await fetch('/api/monthly-snapshots');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                monthlySnapshots = data;
+
+                // Update slider max to match actual number of months
+                const slider = document.getElementById('date-slider');
+                const maxMonths = data.total_months - 1;
+                slider.max = maxMonths;
+
+                // Display current month (index 0)
+                updateDisplay(0);
+
+                lastUpdated.textContent = `Last updated: ${new Date().toLocaleString()}`;
+                loading.style.display = 'none';
+                tableContainer.style.display = 'block';
+            } catch (err) {
+                loading.style.display = 'none';
+                error.style.display = 'block';
+                error.textContent = `Error loading data: ${err.message}`;
+            }
+        }
+
+        function resetToCurrent() {
+            const slider = document.getElementById('date-slider');
+            slider.value = 0;
+            updateDisplay(0);
+        }
+
+        // Initialize slider
+        const slider = document.getElementById('date-slider');
+        slider.addEventListener('input', (e) => {
+            const monthIndex = parseInt(e.target.value);
+            updateDisplay(monthIndex);
+        });
+
+        // Load data on page load
+        loadMonthlySnapshots();
+
+        // Auto-refresh every 5 minutes
+        setInterval(() => {
+            if (currentMonthIndex === 0) {
+                loadMonthlySnapshots();
+            }
+        }, 5 * 60 * 1000);
+    </script>
+</body>
+</html>
+
