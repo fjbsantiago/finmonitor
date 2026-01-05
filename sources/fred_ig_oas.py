@@ -11,3 +11,5 @@ class FredIGOAS(FredSourcePlugin):
             unit="%"
         )
 
+
+

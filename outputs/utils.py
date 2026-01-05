@@ -59,6 +59,11 @@ def fmt_pct(x: float) -> str:
     return f"{x:.2f}%"
 
 
+def fmt_billions(x: float) -> str:
+    """Format value in billions of dollars."""
+    return f"${x:.2f}B"
+
+
 def fmt_pct_change(x: float) -> str:
     """Format change as signed percent, e.g. +0.19 % or −0.07 %."""
     sign = "+" if x >= 0 else "−"  # Unicode minus

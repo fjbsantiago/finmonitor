@@ -14,7 +14,8 @@ import sys
 
 from sources import (
     FredIGOAS, FredHYOAS, FredIT10Y, FredDE10Y, FredTED,
-    FredReal1Y, FredReal10Y, FredCPIUS
+    FredReal1Y, FredReal10Y, FredCPIUS,
+    FredCreditCardBalances, FredCreditCardDelinquency
 )
 from outputs import RiskScoredOutput, SimpleOutput
 from outputs.utils import build_btp_bund_series, build_cpi_yoy_series
@@ -49,6 +50,8 @@ def main():
         real1_source = FredReal1Y()
         real10_source = FredReal10Y()
         cpi_source = FredCPIUS()
+        credit_card_balances_source = FredCreditCardBalances()
+        credit_card_delinquency_source = FredCreditCardDelinquency()
 
         # Fetch timeseries data
         ig_series = ig_source.fetch_timeseries()
@@ -59,6 +62,8 @@ def main():
         real1_series = real1_source.fetch_timeseries()
         real10_series = real10_source.fetch_timeseries()
         cpi_series = cpi_source.fetch_timeseries()
+        credit_card_balances_series = credit_card_balances_source.fetch_timeseries()
+        credit_card_delinquency_series = credit_card_delinquency_source.fetch_timeseries()
 
         # Build derived series
         btp_bund_series = build_btp_bund_series(it_series, de_series)
@@ -107,6 +112,15 @@ def main():
         rows.append(simple_output.process(
             "US CPI Inflation YoY (CPIAUCSL)",
             cpi_yoy_series
+        ))
+        rows.append(simple_output.process(
+            "Credit Card Balances, All Commercial Banks (CCLACBW027SBOG)",
+            credit_card_balances_series,
+            unit="billions"
+        ))
+        rows.append(simple_output.process(
+            "Credit Card Delinquency Rate, All Commercial Banks (DRCCLACBS)",
+            credit_card_delinquency_series
         ))
 
         print_table(rows)

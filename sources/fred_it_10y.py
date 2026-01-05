@@ -11,3 +11,5 @@ class FredIT10Y(FredSourcePlugin):
             unit="%"
         )
 
+
+

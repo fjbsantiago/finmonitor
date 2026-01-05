@@ -18,7 +18,8 @@ from datetime import date, datetime, timedelta
 
 from sources import (
     FredIGOAS, FredHYOAS, FredIT10Y, FredDE10Y, FredTED,
-    FredReal1Y, FredReal10Y, FredCPIUS
+    FredReal1Y, FredReal10Y, FredCPIUS,
+    FredCreditCardBalances, FredCreditCardDelinquency
 )
 from outputs import RiskScoredOutput, SimpleOutput
 from outputs.utils import build_btp_bund_series, build_cpi_yoy_series, get_monthly_snapshots
@@ -62,6 +63,8 @@ def fetch_table_data(ref_date: Optional[date] = None) -> List[Dict[str, Any]]:
         real1_source = FredReal1Y()
         real10_source = FredReal10Y()
         cpi_source = FredCPIUS()
+        credit_card_balances_source = FredCreditCardBalances()
+        credit_card_delinquency_source = FredCreditCardDelinquency()
 
         # Fetch timeseries data
         ig_series = ig_source.fetch_timeseries()
@@ -72,6 +75,8 @@ def fetch_table_data(ref_date: Optional[date] = None) -> List[Dict[str, Any]]:
         real1_series = real1_source.fetch_timeseries()
         real10_series = real10_source.fetch_timeseries()
         cpi_series = cpi_source.fetch_timeseries()
+        credit_card_balances_series = credit_card_balances_source.fetch_timeseries()
+        credit_card_delinquency_series = credit_card_delinquency_source.fetch_timeseries()
 
         # Build derived series
         btp_bund_series = build_btp_bund_series(it_series, de_series)
@@ -128,6 +133,17 @@ def fetch_table_data(ref_date: Optional[date] = None) -> List[Dict[str, Any]]:
             cpi_yoy_series,
             ref_date=ref_date
         ))
+        rows.append(simple_output.process(
+            "Credit Card Balances, All Commercial Banks (CCLACBW027SBOG)",
+            credit_card_balances_series,
+            ref_date=ref_date,
+            unit="billions"
+        ))
+        rows.append(simple_output.process(
+            "Credit Card Delinquency Rate, All Commercial Banks (DRCCLACBS)",
+            credit_card_delinquency_series,
+            ref_date=ref_date
+        ))
 
         return rows
     except Exception as e:
@@ -173,6 +189,8 @@ async def get_monthly_snapshots_endpoint():
         real1_source = FredReal1Y()
         real10_source = FredReal10Y()
         cpi_source = FredCPIUS()
+        credit_card_balances_source = FredCreditCardBalances()
+        credit_card_delinquency_source = FredCreditCardDelinquency()
 
         # Fetch timeseries data
         ig_series = ig_source.fetch_timeseries()
@@ -183,6 +201,8 @@ async def get_monthly_snapshots_endpoint():
         real1_series = real1_source.fetch_timeseries()
         real10_series = real10_source.fetch_timeseries()
         cpi_series = cpi_source.fetch_timeseries()
+        credit_card_balances_series = credit_card_balances_source.fetch_timeseries()
+        credit_card_delinquency_series = credit_card_delinquency_source.fetch_timeseries()
 
         # Build derived series
         btp_bund_series = build_btp_bund_series(it_series, de_series)
@@ -196,6 +216,8 @@ async def get_monthly_snapshots_endpoint():
         real1_monthly = get_monthly_snapshots(real1_series)
         real10_monthly = get_monthly_snapshots(real10_series)
         cpi_yoy_monthly = get_monthly_snapshots(cpi_yoy_series)
+        credit_card_balances_monthly = get_monthly_snapshots(credit_card_balances_series)
+        credit_card_delinquency_monthly = get_monthly_snapshots(credit_card_delinquency_series)
 
         # Initialize output plugins
         risk_output = RiskScoredOutput()
@@ -209,7 +231,9 @@ async def get_monthly_snapshots_endpoint():
             [d for d, _ in ted_monthly] +
             [d for d, _ in real1_monthly] +
             [d for d, _ in real10_monthly] +
-            [d for d, _ in cpi_yoy_monthly]
+            [d for d, _ in cpi_yoy_monthly] +
+            [d for d, _ in credit_card_balances_monthly] +
+            [d for d, _ in credit_card_delinquency_monthly]
         ))
 
         # Limit to last 60 months (5 years)
@@ -268,6 +292,17 @@ async def get_monthly_snapshots_endpoint():
             rows.append(simple_output.process(
                 "US CPI Inflation YoY (CPIAUCSL)",
                 cpi_yoy_monthly,
+                ref_date=month_date
+            ))
+            rows.append(simple_output.process(
+                "Credit Card Balances, All Commercial Banks (CCLACBW027SBOG)",
+                credit_card_balances_monthly,
+                ref_date=month_date,
+                unit="billions"
+            ))
+            rows.append(simple_output.process(
+                "Credit Card Delinquency Rate, All Commercial Banks (DRCCLACBS)",
+                credit_card_delinquency_monthly,
                 ref_date=month_date
             ))
 

@@ -11,3 +11,5 @@ class FredCPIUS(FredSourcePlugin):
             unit="Index"
         )
 
+
+

@@ -10,9 +10,14 @@ A plugin-based system for monitoring financial risk indicators from FRED (Federa
 
 ## Installation
 
-1. Install dependencies:
+1. Install the project (and dependencies) using `pip`:
 ```bash
-pip install -r requirements.txt
+pip install .
+```
+
+   For editable development installs:
+```bash
+pip install -e .
 ```
 
 2. Set your FRED API key:
@@ -71,6 +76,7 @@ Process timeseries data into table rows:
 ## API Endpoints
 
 - `GET /` - Main web interface
-- `GET /api/table` - JSON API for table data
+- `GET /api/table` - JSON API for table data (latest view or specific date via `date_str`)
+- `GET /api/monthly-snapshots` - JSON API with precomputed monthly snapshots for the last 5 years
 - `GET /api/health` - Health check endpoint
 
